@@ -15,9 +15,9 @@
           button.copied { background: #2e7d32; border-color: #4caf50; }
           pre { margin: 0; overflow-x: auto; }
           code { display: block; padding: 14px; font-family: 'Fira Code', Consolas, Monaco, monospace; font-size: 14px; line-height: 1.5; }
-          
+          /*5c6370*/
           /* Atom One Dark Farben */
-          .c { color: #5c6370; font-style: italic; } /* Kommentare */
+          .c { color: grey; font-style: italic; } /* Kommentare */
           .s { color: #98c379; } /* Strings */
           .k { color: #c678dd; } /* Keywords */
           .n { color: #d19a66; } /* Zahlen & Booleans */
