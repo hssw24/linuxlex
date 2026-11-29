@@ -1,0 +1,950 @@
+﻿<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ergebnissicherung: Datenbank im LocalStorage (Chrome &amp; Eruda Lehrgang)</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-alt: #f0f4f8;
+      --text: #182230;
+      --muted: #526071;
+      --primary: #1d4ed8;
+      --primary-light: #eff6ff;
+      --accent: #0f766e;
+      --accent-light: #f0fdfa;
+      --warn: #b45309;
+      --warn-light: #fffbeb;
+      --border: #d9e2ec;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --radius: 12px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+
+    * { box-sizing: border-box; }
+
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 100%);
+      color: #fff;
+      padding: 2.25rem 1.5rem;
+    }
+
+
+    .header-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+
+    .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      margin-bottom: 0.75rem;
+    }
+
+
+    h1 {
+      margin: 0 0 0.5rem;
+      font-size: clamp(1.6rem, 3.2vw, 2.35rem);
+      line-height: 1.2;
+    }
+
+
+    .subtitle {
+      margin: 0;
+      color: rgba(255, 255, 255, 0.9);
+      max-width: 760px;
+      font-size: 1.02rem;
+    }
+
+
+    nav.toc {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+
+    .toc-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0.65rem 1.5rem;
+      display: flex;
+      gap: 0.5rem;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+
+
+    .toc a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 0.35rem 0.7rem;
+      border-radius: 8px;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+
+    .toc a:hover {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+
+    main {
+      max-width: 1040px;
+      margin: 2rem auto 4rem;
+      padding: 0 1.5rem;
+      display: grid;
+      gap: 1.75rem;
+    }
+
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.6rem;
+      box-shadow: var(--shadow);
+    }
+
+
+    h2 {
+      margin: 0 0 0.75rem;
+      font-size: 1.4rem;
+      color: var(--text);
+      border-bottom: 2px solid var(--surface-alt);
+      padding-bottom: 0.45rem;
+    }
+
+
+    h3 {
+      margin: 1.25rem 0 0.45rem;
+      font-size: 1.1rem;
+      color: var(--primary);
+    }
+
+
+    p {
+      margin: 0.5rem 0 0.85rem;
+    }
+
+
+    ul, ol {
+      margin: 0.4rem 0 1rem;
+      padding-left: 1.35rem;
+    }
+
+
+    li {
+      margin-bottom: 0.35rem;
+    }
+
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: var(--surface-alt);
+      color: #0f172a;
+      padding: 0.12rem 0.38rem;
+      border-radius: 5px;
+      font-size: 0.9em;
+    }
+
+
+    .code-box {
+      position: relative;
+      margin: 0.75rem 0 1.1rem;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+      background: var(--code-bg);
+    }
+
+
+    .code-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #1e293b;
+      color: #cbd5e1;
+      padding: 0.4rem 0.8rem;
+      font-size: 0.8rem;
+    }
+
+
+    .copy-btn {
+      background: #334155;
+      color: #fff;
+      border: 1px solid #475569;
+      border-radius: 6px;
+      padding: 0.25rem 0.65rem;
+      font-size: 0.78rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+
+    .copy-btn:hover {
+      background: #2563eb;
+      border-color: #2563eb;
+    }
+
+
+    pre {
+      margin: 0;
+      padding: 1rem;
+      overflow-x: auto;
+      color: var(--code-text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88rem;
+      line-height: 1.55;
+    }
+
+
+    .callout {
+      border-left: 4px solid var(--primary);
+      background: var(--primary-light);
+      padding: 0.85rem 1rem;
+      border-radius: 0 8px 8px 0;
+      margin: 0.9rem 0;
+    }
+
+
+    .callout.warn {
+      border-left-color: var(--warn);
+      background: var(--warn-light);
+    }
+
+
+    .callout.accent {
+      border-left-color: var(--accent);
+      background: var(--accent-light);
+    }
+
+
+    .exercise-box {
+      background: var(--surface-alt);
+      border: 1px dashed #9fb3c8;
+      border-radius: 10px;
+      padding: 1rem 1.15rem;
+      margin-top: 1rem;
+    }
+
+
+    .exercise-title {
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 0.4rem;
+    }
+
+
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 0.9rem;
+      margin-top: 0.75rem;
+    }
+
+
+    .glossary-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.9rem;
+      background: #fafbfd;
+    }
+
+
+    .glossary-term {
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 0.25rem;
+    }
+
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.6rem;
+    }
+
+
+    .tag {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 0.3rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      padding-bottom: 2.5rem;
+    }
+
+
+    @media print {
+      nav.toc, .copy-btn { display: none !important; }
+      body { background: #fff; }
+      section.card { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="badge">Ergebnissicherung &bull; JavaScript &amp; LocalStorage in Chrome &amp; Eruda</div>
+      <h1>Datenbank im LocalStorage richtig verstehen</h1>
+      <p class="subtitle">
+        Vollständige Dokumentation unseres Chat-Lehrgangs: Vorbereitung, Schritt 0 &amp; die 6 Hauptschritte (inkl. Eruda-Reparatur &amp; <code>window</code>-Versionen), Schritt-für-Schritt-Erklärungen, praktische Übungen mit kopierbarem Code, Begriffserklärungen, offene Notizen, offene Vorschläge sowie Stichworte zu weiteren Aspekten.
+      </p>
+    </div>
+  </header>
+
+
+  <nav class="toc" aria-label="Inhaltsverzeichnis">
+    <div class="toc-inner">
+      <a href="#grundlagen">Grundlagen &amp; Vorbereitung</a>
+      <a href="#eruda-fix">Eruda-Problem &amp; Reparatur</a>
+      <a href="#schritte-1-6">Die 6 Hauptschritte (Eruda-fähig)</a>
+      <a href="#uebungen">Praktische Übungen</a>
+      <a href="#begriffe">Begriffserklärungen</a>
+      <a href="#notizen-vorschlaege">Offene Notizen &amp; Vorschläge</a>
+      <a href="#weiteres">Weitere Aspekte (Stichworte)</a>
+    </div>
+  </nav>
+
+
+  <main>
+    <!-- 1. GRUNDLAGEN & VORBEREITUNG -->
+    <section id="grundlagen" class="card">
+      <h2>1. Grundlagen &amp; Vorbereitung (Chrome-Konsole &amp; Schritt 0)</h2>
+      <p>
+        Der <code>localStorage</code> ist im Grunde ein <strong>persistenter Schlüssel-Wert-Speicher (Key-Value-Store) mit reinen Strings</strong> – keine echte relationale Datenbank mit SQL-Engine, aber mit <code>JSON.stringify()</code> und <code>JSON.parse()</code> lässt sich darauf eine kleine Dokumenten-/Objektsammlung („Mini-Datenbank“) aufbauen.
+      </p>
+
+
+      <h3>Vorbereitung: Chrome-Konsole öffnen</h3>
+      <ol>
+        <li>Öffne in Chrome einen beliebigen Tab (am besten eine leere Seite oder <code>about:blank</code> bzw. eine Testseite, damit keine fremden Daten stören).</li>
+        <li>Drücke <strong>F12</strong> oder <strong>Strg + Shift + J</strong> (Mac: <strong>Cmd + Option + J</strong>), um die <strong>DevTools</strong> zu öffnen, und wechsle in den Reiter <strong>Console</strong> (Konsole).</li>
+      </ol>
+
+
+      <div class="callout warn">
+        <strong>Hinweis aus dem Chat zu Schritt 0:</strong> Du wolltest <strong>Schritt 0 erstmal zurückstellen</strong>, um zuerst die Funktionen schrittweise zu verstehen. Hier ist der vollständige Code aus Schritt 0 (Original &amp; Eruda-Variante) dennoch komplett gesichert, damit nichts aus dem Chat fehlt.
+      </div>
+
+
+      <h3>Schritt 0 (Original): Mini-Datenbank-Key festlegen &amp; <code>dbStats()</code>-Helfer anlegen</h3>
+      <div class="code-box">
+        <div class="code-toolbar"><span>Schritt 0 – Original (Desktop Chrome Console)</span><button class="copy-btn" onclick="copyCode(this)">Kopieren</button></div>
+        <pre>const DB_KEY = 'mini_db_books';
+
+
+function dbStats() {
+  const raw = localStorage.getItem(DB_KEY);
+  const items = raw ? JSON.parse(raw) : [];
+  const rawLength = raw ? raw.length : 0;
+  // Grobe UTF-16/UTF-8-Abschätzung in Bytes
+  const byteSize = new Blob([raw || '']).size;
+
+
+  const byGenre = items.reduce((acc, item) => {
+    acc[item.genre] = (acc[item.genre] || 0) + 1;
+    return acc;
+  }, {});
+
+
+  const avgRating = items.length
+    ? (items.reduce((sum, item) => sum + item.rating, 0) / items.length).toFixed(2)
+    : 0;
+
+
+  console.group('📊 LocalStorage Datenbank-Statistik');
+  console.log('Key:', DB_KEY);
+  console.log('Anzahl Datensätze:', items.length);
+  console.log('Speichergröße (Zeichen / Bytes):', `${rawLength} Zeichen / ${byteSize} Bytes`);
+  console.log('Gesamt-LocalStorage-Keys:', localStorage.length);
+  console.log('Durchschnittsbewertung:', avgRating);
+  console.log('Verteilung nach Genre:', byGenre);
+  console.log('Roh-String in localStorage:', raw);
+  console.table(items);
+  console.groupEnd();
+}
+
+
+dbStats();</pre>
+      </div>
+      <p><strong>Kontrolle nach Schritt 0:</strong> Rufe <code>dbStats()</code> auf – die Tabelle sollte noch leer sein und <code>0</code> Datensätze anzeigen.</p>
+    </section>
+
+
+    <!-- 2. ERUDA-PROBLEM & REPARATUR -->
+    <section id="eruda-fix" class="card">
+      <h2>2. Eruda-Fehlerdiagnose &amp; Reparatur-Block</h2>
+      <p>
+        Nach Schritt 1 trat folgender Fehler auf:
+      </p>
+      <div class="code-box">
+        <div class="code-toolbar"><span>Fehlermeldung in Eruda</span><button class="copy-btn" onclick="copyCode(this)">Kopieren</button></div>
+        <pre>ReferenceError: DB_KEY is not defined
+at eval (eval at value (https://cdn.jsdelivr.net/npm/eruda:8:188015), &lt;anonymous&gt;:9:22)
+at eval (&lt;anonymous&gt;)
+at t.value (https://cdn.jsdelivr.net/npm/eruda:8:188015)
+at t.value (https://cdn.jsdelivr.net/npm/eruda:8:184462)
+at HTMLDivElement.&lt;anonymous&gt; (https://cdn.jsdelivr.net/npm/eruda:8:231268)
+at HTMLDivElement.s (https://cdn.jsdelivr.net/npm/eruda:8:471566)
+at HTMLDivElement.&lt;anonymous&gt; (https://cdn.jsdelivr.net/npm/eruda:8:472110)</pre>
+      </div>
+
+
+      <h3>Ursachen im Chat erklärt</h3>
+      <ol>
+        <li><strong>Eruda / <code>eval</code>-Scope:</strong> Eruda führt Konsolen-Eingaben oft über <code>eval</code> oder einen gekapselten Bereich aus – wenn <code>const DB_KEY</code> nicht zuverlässig im globalen <code>window</code>-Scope verfügbar ist oder ein Syntaxfehler beim Einfügen den ersten Block abgebrochen hat, existiert <code>DB_KEY</code> beim nächsten Befehl nicht.</li>
+        <li><strong>Seite neu geladen oder Tab gewechselt:</strong> Nach einem Reload sind im Arbeitsspeicher definierte Variablen (<code>const</code> / <code>let</code> / Funktionen) weg – der <code>localStorage</code> selbst bleibt zwar erhalten, aber Variablen und Funktionen müssen neu angelegt werden.</li>
+      </ol>
+
+
+      <div class="callout accent">
+        <strong>Tipp für Eruda:</strong> Kopiere immer den kompletten Codeblock auf einmal und achte darauf, dass beim Einfügen nichts abgeschnitten wird. Nutze <code>window.DB_KEY</code> und <code>window.dbStats()</code>.
+      </div>
+
+
+      <h3>Reparatur-Block (einmal ausführen, bevor es weitergeht)</h3>
+      <div class="code-box">
+        <div class="code-toolbar"><span>Eruda Reparatur-Block (window.DB_KEY &amp; window.dbStats)</span><button class="copy-btn" onclick="copyCode(this)">Kopieren</button></div>
+        <pre>window.DB_KEY = 'mini_db_books';
+
+
+window.dbStats = function () {
+  const raw = localStorage.getItem(window.DB_KEY);
+  const items = raw ? JSON.parse(raw) : [];
+  const rawLength = raw ? raw.length : 0;
+  const byteSize = new Blob([raw || '']).size;
+
+
+  const byGenre = items.reduce((acc, item) => {
+    acc[item.genre] = (acc[item.genre] || 0) + 1;
+    return acc;
+  }, {});
+
+
+  const avgRating = items.length
+    ? (items.reduce((sum, item) => sum + item.rating, 0) / items.length).toFixed(2)
+    : 0;
+
+
+  console.group('📊 LocalStorage Datenbank-Statistik');
+  console.log('Key:', window.DB_KEY);
+  console.log('Anzahl Datensätze:', items.length);
+  console.log('Speichergröße (Zeichen / Bytes):', `${rawLength} Zeichen / ${byteSize} Bytes`);
+  console.log('Gesamt-LocalStorage-Keys:', localStorage.length);
+  console.log('Durchschnittsbewertung:', avgRating);
+  console.log('Verteilung nach Genre:', byGenre);
+  console.log('Roh-String in localStorage:', raw);
+  console.table(items);
+  console.groupEnd();
+};
+
+
+window.dbStats();</pre>
+      </div>
+    </section>
+
+
+    <!-- 3. DIE 6 HAUPTSCHRITTE -->
+    <section id="schritte-1-6" class="card">
+      <h2>3. Die 6 Hauptschritte (kopierbar für Eruda + Schritt-für-Schritt-Erklärungen)</h2>
+
+
+      <!-- SCHRITT 1 -->
+      <h3>Schritt 1: Initiale Datensätze speichern (<code>CREATE</code> / <code>Seed</code>) – <em>verstanden</em></h3>
+      <p>
+        <code>localStorage</code> speichert nur Strings. Deshalb wandeln wir ein JavaScript-Array aus Objekten mit <code>JSON.stringify()</code> in einen String um und schreiben ihn mit <code>localStorage.setItem()</code>.
+      </p>
+      <div class="code-box">
+        <div class="code-toolbar"><span>Schritt 1 – Eruda-sicher mit window.DB_KEY</span><button class="copy-btn" onclick="copyCode(this)">Kopieren</button></div>
+        <pre>const initialBooks = [
+  { id: 1, title: 'Clean Code', author: 'Robert C. Martin', genre: 'Software', year: 2008, rating: 4.8 },
+  { id: 2, title: 'Der Schwarm', author: 'Frank Schätzing', genre: 'Thriller', year: 2004, rating: 4.3 },
+  { id: 3, title: 'Atomic Habits', author: 'James Clear', genre: 'Psychologie', year: 2018, rating: 4.9 },
+  { id: 4, title: 'Die Verwandlung', author: 'Franz Kafka', genre: 'Klassiker', year: 1915, rating: 4.1 },
+  { id: 5, title: 'Designing Data-Intensive Applications', author: 'Martin Kleppmann', genre: 'Software', year: 2017, rating: 4.9 }
+];
+
+
+localStorage.setItem(window.DB_KEY, JSON.stringify(initialBooks));
+window.dbStats();</pre>
+      </div>
+      <p><strong>Kontrolle nach Schritt 1:</strong> <code>window.dbStats()</code> zeigt nun <strong>5 Datensätze</strong>, die genaue Zeichen-/Byte-Größe des JSON-Strings und eine Tabelle via <code>console.table()</code>.</p>
+
+
+      <!-- SCHRITT 2 -->
+      <h3>Schritt 2: Daten lesen &amp; gezielt suchen (<code>READ</code> &amp; <code>FILTER</code>)</h3>
+      <p>
+        <strong>Einfachste Erklärung von <code>getBooks()</code>:</strong> Stell dir <code>localStorage</code> wie ein Fach im Schrank mit einem Etikett (Key) vor, in dem ein Text (String) liegt. <code>getBooks()</code> holt den Text mit <code>localStorage.getItem(...)</code> und verwandelt ihn mit <code>JSON.parse(...)</code> in ein echtes JavaScript-Array.
+      </p>
+      <p>
+        <strong>Einfachste Erklärung von <code>searchBooks()</code>:</strong> Macht den Suchbegriff sauber und kleingeschrieben, holt alle Bücher über <code>window.getBooks()</code> und filtert mit <code>.filter()</code> alle Bücher heraus, bei denen der Begriff im Titel, beim Autor oder im Genre vorkommt.
+      </p>
+      <ul>
+        <li><strong>Woher kennt die Konsole „buch“?</strong> Gar nicht von sich aus! <code>buch</code> ist ein frei gewählter Parametername (Platzhalter) für das jeweils aktuelle Element in <code>.filter(...)</code> (ebenso gut ginge <code>item</code>, <code>eintrag</code> oder <code>x</code>).</li>
+        <li><strong>Was wird bei <code>.filter()</code> zurückgegeben?</strong> Die Innenfunktion liefert für jedes <code>buch</code> <code>true</code> (behalten) oder <code>false</code> (verwerfen). <code>.filter()</code> selbst gibt ein <strong>neues Array</strong> mit allen Treffern zurück (oder <code>[]</code>, wenn nichts passt), ohne das Original-Array zu verändern.</li>
+      </ul>
+      <div class="code-box">
+        <div class="code-toolbar"><span>Schritt 2 – Eruda-Version (window.getBooks &amp; window.searchBooks)</span><button class="copy-btn" onclick="copyCode(this)">Kopieren</button></div>
+        <pre>window.getBooks = function () {
+  const raw = localStorage.getItem(window.DB_KEY);
+  return raw ? JSON.parse(raw) : [];
+};
+
+
+window.searchBooks = function (query) {
+  const q = String(query).trim().toLowerCase();
+  return window.getBooks().filter(book =&gt;
+    book.title.toLowerCase().includes(q) ||
+    book.author.toLowerCase().includes(q) ||
+    book.genre.toLowerCase().includes(q)
+  );
+};
+
+
+console.log('🔍 Suche nach "data":');
+console.table(window.searchBooks('data'));
+
+
+console.log('🔍 Suche nach Genre/Text "software":');
+console.table(window.searchBooks('software'));
+
+
+window.dbStats();</pre>
+      </div>
+
+
+      <!-- SCHRITT 3 -->
+      <h3>Schritt 3: Sortieren nach verschiedenen Kriterien (<code>SORT</code>)</h3>
+      <p>
+        Beim Sortieren vergleicht <code>.sort((a, b) =&gt; ...)</code> immer nur zwei Elemente <code>a</code> und <code>b</code> und erwartet eine Zahl: <strong>negativ</strong> (<code>a</code> vor <code>b</code>), <strong>positiv</strong> (<code>b</code> vor <code>a</code>) oder <strong><code>0</code></strong> (gleichwertig).
+      </p>
+      <ul>
+        <li><strong>Kopie erstellen (<code>[...arr]</code>):</strong> Weil <code>.sort()</code> das Array <em>in place</em> (direkt an Ort und Stelle) verändert, kopieren wir vorher.</li>
+        <li><strong>Dynamischer Feldzugriff (<code>a[field]</code>):</strong> Liest den Wert der Eigenschaft aus, deren Name in der Variable <code>field</code> steckt.</li>
+        <li><strong>Richtungsfaktor (<code>const faktor = richtung === 'desc' ? -1 : 1;</code>):</strong> Ternärer Operator – bei <code>'desc'</code> wird mit <code>-1</code> multipliziert (Vorzeichen kippt, absteigend), sonst mit <code>1</code> (aufsteigend).</li>
+        <li><strong>Text vs. Zahl:</strong> Texte werden mit <code>localeCompare(valB, 'de')</code> nach deutschen Regeln (inkl. Umlauten) verglichen, Zahlen mit <code>wertA - wertB</code>.</li>
+        <li><strong>Zweites Sortierkriterium (Tie-Breaker):</strong> Ergibt der Hauptvergleich <code>0</code> (z. B. zwei Bücher mit Bewertung <code>4.9</code>), kann ein zweites Kriterium wie <code>title</code> (A–Z) den Gleichstand auflösen.</li>
+      </ul>
+      <div class="code-box">
+        <div class="code-toolbar"><span>Schritt 3 – Eruda-Version (window.sortBooks)</span><button class="copy-btn" onclick="copyCode(this)">Kopieren</button></div>
+        <pre>window.sortBooks = function (field = 'year', direction = 'asc') {
+  const factor = direction === 'desc' ? -1 : 1;
+
+
+  return [...window.getBooks()].sort((a, b) =&gt; {
+    const valA = a[field];
+    const valB = b[field];
+
+
+    if (typeof valA === 'string' &amp;&amp; typeof valB === 'string') {
+      return valA.localeCompare(valB, 'de') * factor;
+    }
+    return (valA - valB) * factor;
+  });
+};
+
+
+console.log('↕️ Sortiert nach Bewertung (absteigend):');
+console.table(window.sortBooks('rating', 'desc'));
+
+
+console.log('↕️ Sortiert nach Autor (A-Z):');
+console.table(window.sortBooks('author', 'asc'));
+
+
+window.dbStats();</pre>
+      </div>
+
+
+      <!-- SCHRITT 4 -->
+      <h3>Schritt 4: Neuen Datensatz hinzufügen (<code>INSERT</code>)</h3>
+      <p>
+        Liest die aktuelle Liste, ermittelt die nächste freie <code>id</code> (höchste bestehende ID + 1, bzw. <code>1</code> bei leerer Liste), hängt das neue Objekt mit <code>.push()</code> an und speichert den gesamten JSON-String wieder im <code>localStorage</code> (<strong>Persistenz</strong>).
+      </p>
+      <p>
+        <strong>Warum am Ende <code>return neuerEintrag</code>?</strong> Damit die Funktion den frisch erzeugten Datensatz (inklusive vergebener <code>id</code>) sofort in der Konsole anzeigt und im Code direkt weiterverwendbar macht (statt nur <code>undefined</code> zurückzugeben).
+      </p>
+      <div class="code-box">
+        <div class="code-toolbar"><span>Schritt 4 – Eruda-Version (window.addBook)</span><button class="copy-btn" onclick="copyCode(this)">Kopieren</button></div>
+        <pre>window.addBook = function (newBookData) {
+  const books = window.getBooks();
+  const nextId = books.length ? Math.max(...books.map(b =&gt; b.id)) + 1 : 1;
+  const record = { id: nextId, ...newBookData };
+
+
+  books.push(record);
+  localStorage.setItem(window.DB_KEY, JSON.stringify(books));
+  return record;
+};
+
+
+window.addBook({
+  title: 'Klara und die Sonne',
+  author: 'Kazuo Ishiguro',
+  genre: 'Klassiker',
+  year: 2021,
+  rating: 4.4
+});
+
+
+window.dbStats();</pre>
+      </div>
+
+
+      <!-- SCHRITT 5 -->
+      <h3>Schritt 5: Bestehenden Datensatz aktualisieren (<code>UPDATE</code>)</h3>
+      <p>
+        Geht mit <code>.map()</code> alle Bücher durch: Stimmt <code>book.id === id</code>, werden alte Felder und Änderungen zusammengeführt (<code>{ ...book, ...patch }</code> bzw. <code>Object.assign({}, buch, aenderungen)</code>) und in <code>updated</code> gemerkt; andere Bücher bleiben unverändert. Danach wird komplett neu gespeichert und <code>updated</code> (oder <code>null</code>) zurückgegeben.
+      </p>
+      <div class="code-box">
+        <div class="code-toolbar"><span>Schritt 5 – Eruda-Version (window.updateBook)</span><button class="copy-btn" onclick="copyCode(this)">Kopieren</button></div>
+        <pre>window.updateBook = function (id, patch) {
+  let updated = null;
+  const books = window.getBooks().map(book =&gt; {
+    if (book.id === id) {
+      updated = { ...book, ...patch };
+      return updated;
+    }
+    return book;
+  });
+
+
+  localStorage.setItem(window.DB_KEY, JSON.stringify(books));
+  return updated;
+};
+
+
+window.updateBook(2, { rating: 4.6, genre: 'Sci-Fi/Thriller' });
+
+
+window.dbStats();</pre>
+      </div>
+
+
+      <!-- SCHRITT 6 -->
+      <h3>Schritt 6: Datensatz löschen und Datenbank zurücksetzen (<code>DELETE</code> &amp; <code>RESET</code>)</h3>
+      <p>
+        Filtert mit <code>book.id !== id</code> (strikte Ungleichheit) genau das zu löschende Buch heraus und speichert die verbleibende Liste neu. Optional lässt sich der gesamte Key mit <code>localStorage.removeItem(window.DB_KEY)</code> entfernen.
+      </p>
+      <div class="code-box">
+        <div class="code-toolbar"><span>Schritt 6 – Eruda-Version (window.deleteBook &amp; optionales Reset)</span><button class="copy-btn" onclick="copyCode(this)">Kopieren</button></div>
+        <pre>window.deleteBook = function (id) {
+  const books = window.getBooks().filter(book =&gt; book.id !== id);
+  localStorage.setItem(window.DB_KEY, JSON.stringify(books));
+};
+
+
+window.deleteBook(4);
+window.dbStats();
+
+
+// Optional – kompletten Datenbank-Key aus localStorage entfernen:
+// localStorage.removeItem(window.DB_KEY);
+// window.dbStats();</pre>
+      </div>
+    </section>
+
+
+    <!-- 4. PRAKTISCHE ÜBUNGEN MIT KOPIERBAREM CODE -->
+    <section id="uebungen" class="card">
+      <h2>4. Schritt-für-Schritt-Erklärungen &amp; praktische Übungen (kopierbarer Code)</h2>
+      <p>Alle Übungsblöcke aus dem Chat sind hier direkt in Eruda-tauglicher Form zum Kopieren und Ausprobieren bereitgestellt.</p>
+
+
+      <div class="exercise-box">
+        <div class="exercise-title">Übung zu getBooks() (einfachste Version + Konsolen-Checks)</div>
+        <div class="code-box">
+          <div class="code-toolbar"><span>Übung: Einfaches getBooks() &amp; Checks</span><button class="copy-btn" onclick="copyCode(this)">Kopieren</button></div>
+          <pre>window.getBooks = function () {
+  const textAusSpeicher = localStorage.getItem('mini_db_books');
+  const buecherListe = JSON.parse(textAusSpeicher);
+  return buecherListe;
+};
+
+
+// Testbefehle nacheinander in der Konsole ausführen:
+window.getBooks();
+window.getBooks().length;
+window.getBooks()[0].title;</pre>
+        </div>
+      </div>
+
+
+      <div class="exercise-box">
+        <div class="exercise-title">Übung zu searchBooks() (Einsteiger-Version mit function + Suchtests)</div>
+        <div class="code-box">
+          <div class="code-toolbar"><span>Übung: Einsteiger-searchBooks() &amp; Testaufrufe</span><button class="copy-btn" onclick="copyCode(this)">Kopieren</button></div>
+          <pre>window.searchBooks = function (suchbegriff) {
+  const saubererBegriff = String(suchbegriff).trim().toLowerCase();
+  const alleBuecher = window.getBooks();
+
+
+  const treffer = alleBuecher.filter(function (buch) {
+    const imTitel = buch.title.toLowerCase().includes(saubererBegriff);
+    const beimAutor = buch.author.toLowerCase().includes(saubererBegriff);
+    const imGenre = buch.genre.toLowerCase().includes(saubererBegriff);
+
+
+    return imTitel || beimAutor || imGenre;
+  });
+
+
+  return treffer;
+};
+
+
+// Testbefehle:
+window.searchBooks('Clean');
+window.searchBooks('  KAFKA  ');
+window.searchBooks('gibt-es-nicht');
+window.searchBooks('software').length;
+window.searchBooks('software')[0].title;</pre>
+        </div>
+      </div>
+
+
+      <div class="exercise-box">
+        <div class="exercise-title">Übung zu sortBooks() (inkl. zweitem Sortierkriterium &amp; Ternär-Test)</div>
+        <div class="code-box">
+          <div class="code-toolbar"><span>Übung: sortBooks() mit Zweitkriterium (Titel A–Z)</span><button class="copy-btn" onclick="copyCode(this)">Kopieren</button></div>
+          <pre>window.sortBooks = function (feld = 'year', richtung = 'asc') {
+  const alleBuecher = window.getBooks();
+  const kopie = [...alleBuecher];
+  const faktor = richtung === 'desc' ? -1 : 1;
+
+
+  function vergleicheWerte(wertA, wertB, sortierFaktor = 1) {
+    if (typeof wertA === 'string' && typeof wertB === 'string') {
+      return wertA.localeCompare(wertB, 'de') * sortierFaktor;
+    }
+    return (wertA - wertB) * sortierFaktor;
+  }
+
+
+  kopie.sort(function (a, b) {
+    const hauptVergleich = vergleicheWerte(a[feld], b[feld], faktor);
+    if (hauptVergleich !== 0) {
+      return hauptVergleich;
+    }
+    return vergleicheWerte(a.title, b.title, 1);
+  });
+
+
+  return kopie;
+};
+
+
+// Testbefehle:
+console.table(window.sortBooks('year', 'asc'));
+console.table(window.sortBooks('rating', 'desc'));
+console.table(window.sortBooks('author', 'asc'));
+console.table(window.sortBooks('genre', 'asc'));
+
+
+// Ternärer Operator direkt testen:
+'desc' === 'desc' ? -1 : 1;
+'asc' === 'desc' ? -1 : 1;
+'irgendwas' === 'desc' ? -1 : 1;</pre>
+        </div>
+      </div>
+
+
+      <div class="exercise-box">
+        <div class="exercise-title">Übung zu addBook(), updateBook() &amp; deleteBook()</div>
+        <div class="code-box">
+          <div class="code-toolbar"><span>Übung: addBook, updateBook &amp; deleteBook testen</span><button class="copy-btn" onclick="copyCode(this)">Kopieren</button></div>
+          <pre>const angelegtesBuch = window.addBook({
+  title: 'Der Schatten des Windes',
+  author: 'Carlos Ruiz Zafón',
+  genre: 'Roman',
+  year: 2001,
+  rating: 4.7
+});
+console.log('Neue ID ist:', angelegtesBuch.id);
+
+
+window.updateBook(2, { rating: 4.6 });
+window.getBooks().find(function (b) { return b.id === 2; });
+window.updateBook(999, { rating: 5.0 });
+
+
+window.getBooks().length;
+window.deleteBook(4);
+window.getBooks().length;</pre>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- 5. BEGRIFFSERKLÄRUNGEN -->
+    <section id="begriffe" class="card">
+      <h2>5. Begriffserklärungen (aus dem Chat &amp; für später gemerkt)</h2>
+      <p>
+        Wunsch aus dem Chat: <em>„Bitte für später merken: Begriffe erklären, wie ternär, Persistenz und andere Fachbegriffe.“</em>
+      </p>
+      <div class="glossary-grid">
+        <div class="glossary-item">
+          <div class="glossary-term">Ternärer Operator (<code>? :</code>)</div>
+          Kurzform von <code>if ... else</code> mit drei Teilen: <code>Bedingung ? WertWennWahr : WertWennFalsch</code>, z. B. <code>richtung === 'desc' ? -1 : 1</code>.
+        </div>
+        <div class="glossary-item">
+          <div class="glossary-term">Persistenz</div>
+          Dauerhaftes Speichern von Daten, sodass sie über das Ende eines Funktionsaufrufs oder sogar über einen Seiten-Reload hinaus erhalten bleiben (hier im <code>localStorage</code>).
+        </div>
+        <div class="glossary-item">
+          <div class="glossary-term">Parameter &amp; Argument</div>
+          Ein <strong>Parameter</strong> ist der Platzhalter-Name in der Funktionsdefinition (z. B. <code>buch</code> oder <code>neuesBuchDaten</code>); das <strong>Argument</strong> ist der konkrete Wert beim Aufruf.
+        </div>
+        <div class="glossary-item">
+          <div class="glossary-term">Return-Wert (Rückgabewert)</div>
+          Das Ergebnis, das eine Funktion mit <code>return</code> nach getaner Arbeit an den Aufrufer zurückgibt (ohne <code>return</code> ist der Rückgabewert <code>undefined</code>).
+        </div>
+        <div class="glossary-item">
+          <div class="glossary-term"><code>JSON.stringify()</code> &amp; <code>JSON.parse()</code></div>
+          <code>JSON.stringify()</code> wandelt JS-Objekte/Arrays in einen JSON-Text um (nötig für <code>localStorage</code>); <code>JSON.parse()</code> macht daraus wieder echte JS-Strukturen.
+        </div>
+        <div class="glossary-item">
+          <div class="glossary-term">In place vs. Kopie (Spread <code>...</code>)</div>
+          <em>In place</em> verändert ein Array direkt an Ort und Stelle (wie <code>.sort()</code>). Mit <code>[...arr]</code> wird vorher eine Kopie erstellt; mit <code>{ ...obj, ...patch }</code> werden Objekte zusammengefügt.
+        </div>
+        <div class="glossary-item">
+          <div class="glossary-term"><code>.filter()</code> vs. <code>.map()</code></div>
+          <code>.filter()</code> siebt Elemente anhand einer Bedingung (<code>true</code>/<code>false</code>) in ein neues (oft kürzeres) Array; <code>.map()</code> wandelt jedes Element in ein neues Array derselben Länge um.
+        </div>
+        <div class="glossary-item">
+          <div class="glossary-term">Strikte Ungleichheit (<code>!==</code>)</div>
+          Prüft auf Ungleichheit <strong>ohne</strong> automatische Typumwandlung (<code>4 !== '4'</code> ist <code>true</code>).
+        </div>
+        <div class="glossary-item">
+          <div class="glossary-term"><code>this</code>, Scope &amp; <code>window</code>-Objekt</div>
+          <code>window</code> ist das globale Browser-Objekt; <code>this</code> verweist bei Methodenaufrufen wie <code>BookDB.stats()</code> auf das Objekt selbst.
+        </div>
+        <div class="glossary-item">
+          <div class="glossary-term">Origin &amp; Same-Origin-Policy</div>
+          <code>localStorage</code> gilt pro Origin (Protokoll + Domain + Port, z. B. <code>https://example.com</code>) mit typischerweise ca. 5 MB Speicherlimit.
+        </div>
+      </div>
+    </section>
+
+
+    <!-- 6. OFFENE NOTIZEN & OFFENE VORSCHLÄGE -->
+    <section id="notizen-vorschlaege" class="card">
+      <h2>6. Alle offenen Notizen &amp; offenen Vorschläge aus dem Chat</h2>
+
+
+      <h3>Offene Notizen / Merkpunkte</h3>
+      <ul>
+        <li><strong>Lernstil &amp; Tempo:</strong> Anfänger-Wiedereinstieg („Gehirnkiste trainieren“, „Groschen fallen lassen“) – langsam aufbauen, erst einfachste Ebene, keine Nachfragen → ggf. Anpassung.</li>
+        <li><strong>Schritt 0 zurückgestellt:</strong> Wurde auf Wunsch vorerst zurückgestellt, um zuerst die Funktionen schrittweise zu verstehen.</li>
+        <li><strong>Schritt 1 verstanden:</strong> Initiales Speichern mit <code>JSON.stringify()</code> und <code>localStorage.setItem()</code>.</li>
+        <li><strong>Absicherung für <code>getBooks()</code> merken:</strong> Absichern, was passiert, wenn im <code>localStorage</code> unter dem Key noch nichts liegt (<code>null</code>) oder der Speicherinhalt leer/kaputt ist, damit kein Fehler entsteht.</li>
+        <li><strong>Fachbegriffe konsequent erklären:</strong> Begriffe wie <em>ternär</em>, <em>Persistenz</em> und weitere Fachbegriffe laufend erklären.</li>
+        <li><strong><code>BookDB</code>-Idee vormerken:</strong> Später aufgreifen, sobald die einzelnen Bausteine sitzen.</li>
+      </ul>
+
+
+      <h3>Offene Vorschläge &amp; Praxis-Fallstricke aus dem Chat</h3>
+      <ul>
+        <li><strong>Absicherung für <code>window.getBooks()</code> einbauen:</strong> Leeren oder kaputten Speicherinhalt im <code>localStorage</code> fehlerfrei abfangen.</li>
+        <li><strong><code>window.dbStats</code> aus Schritt 0 Schritt für Schritt erklären:</strong> Genauso einfach wie <code>getBooks</code>, <code>searchBooks</code>, <code>sortBooks</code>, <code>addBook</code>, <code>updateBook</code> und <code>deleteBook</code>.</li>
+        <li><strong>Kleine Übungsaufgabe zum Selbsttesten:</strong> Mit den bisherigen Funktionen aus dem Lehrgang in der Konsole testen.</li>
+        <li><strong>Pfeilfunktion (<code>=&gt;</code>) in <code>.filter()</code> erklären:</strong> Unterschied zwischen <code>function(buch)</code> und <code>buch =&gt;</code> in <code>searchBooks</code>.</li>
+        <li><strong>Kombinierte Filter &amp; Mehrfachsortierung:</strong> Suche/Filter nach mehreren Kriterien (z. B. Genre, Mindestbewertung, Erscheinungsjahr) sowie mehrstufige Sortierung inkl. Statistik.</li>
+        <li><strong><code>window.BookDB</code>-Objekt (und kompletten kopierfertigen Code für Eruda):</strong> Bündelung von <code>key</code>, <code>stats()</code> sowie CRUD-, Such- und Sortiermethoden in einem Objekt.</li>
+        <li><strong>Wiederverwendbare Klasse / Repository (z. B. <code>LocalStorageCollection</code>):</strong> Saubere JS-Klasse auf Basis des Lehrgangs.</li>
+        <li><strong>Vergleich mit <code>IndexedDB</code>:</strong> Kleiner Konsolen-Lehrgang in Chrome zu <code>IndexedDB</code> statt <code>localStorage</code> und praktischen Unterschieden.</li>
+        <li><strong>Praxis-Fallstricke des <code>localStorage</code>:</strong> Kein echter Index / kein SQL (alle Daten müssen geladen/geparst werden; bei großen Datenmengen/komplexen Abfragen ist <code>IndexedDB</code> besser), Speicherlimit (~5 MB pro Origin, möglicher <code>QuotaExceededError</code>), kein Schutz für sensible Daten (per JS auslesbar, z. B. bei XSS – keine Tokens/vertraulichen Daten dort ablegen).</li>
+      </ul>
+    </section>
+
+
+    <!-- 7. WEITERE ASPEKTE (STICHWORTE) -->
+    <section id="weiteres" class="card">
+      <h2>7. Stichworte zu weiteren Aspekten rund um das Thema</h2>
+      <p>Zur Orientierung für spätere Vertiefungen (ohne den aktuellen Lernpfad zu überladen):</p>
+      <div class="tag-list">
+        <span class="tag">CRUD (Create, Read, Update, Delete)</span>
+        <span class="tag">JSON-Schema &amp; Datenvalidierung</span>
+        <span class="tag">Fehlerbehandlung (try / catch)</span>
+        <span class="tag">ID-Strategien (Auto-Increment vs. UUID / crypto.randomUUID())</span>
+        <span class="tag">Unveränderlichkeit (Immutability)</span>
+        <span class="tag">Flache vs. tiefe Kopie (structuredClone)</span>
+        <span class="tag">Sortierstabilität (Sort Stability)</span>
+        <span class="tag">IndexedDB (Indizes, Transaktionen, Asynchronität)</span>
+        <span class="tag">Storage-Events (Synchronisation zwischen Tabs)</span>
+        <span class="tag">Sicherheit / XSS &amp; sensible Daten</span>
+        <span class="tag">DevTools (Application / Storage Tab)</span>
+        <span class="tag">Repository-Pattern &amp; Kapselung</span>
+      </div>
+    </section>
+  </main>
+
+
+  <footer>
+    Ergebnissicherung erstellt für den Lernfortschritt in Chrome &amp; Eruda &bull; Alle Codeblöcke sind direkt kopierbar.
+  </footer>
+
+
+  <script>
+    function copyCode(button) {
+      const box = button.closest('.code-box');
+      const pre = box ? box.querySelector('pre') : null;
+      if (!pre) return;
+      const text = pre.textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        const original = button.textContent;
+        button.textContent = 'Kopiert!';
+        setTimeout(() => { button.textContent = original; }, 1400);
+      }).catch(() => {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+        const original = button.textContent;
+        button.textContent = 'Kopiert!';
+        setTimeout(() => { button.textContent = original; }, 1400);
+      });
+    }
+  </script>
+</body>
+</html>
