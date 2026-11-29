@@ -22,6 +22,58 @@
 </head>
 <body>
   <p>Testseite blank.html</p>
+  
+  <!-- 1. EINMALIG IN DIE SEITE EINFÜGEN (z. B. ans Ende von <body>) -->
+<script>
+  class CodeBox extends HTMLElement {
+    connectedCallback() {
+      const codeText = this.textContent.trim();
+      const lang = this.getAttribute('lang') || 'Code';
+      const shadow = this.attachShadow({ mode: 'open' });
+
+      shadow.innerHTML = `
+        <style>
+          :host { display: block; margin: 1.2em 0; font-family: system-ui, -apple-system, sans-serif; }
+          .wrapper { background: #1e1e1e; color: #d4d4d4; border-radius: 8px; overflow: hidden; border: 1px solid #333; }
+          .header { display: flex; justify-content: space-between; align-items: center; background: #2d2d2d; padding: 6px 14px; font-size: 12px; color: #aaa; border-bottom: 1px solid #333; }
+          button { background: #3e3e42; color: #fff; border: 1px solid #555; border-radius: 4px; padding: 4px 10px; font-size: 12px; cursor: pointer; transition: 0.2s; }
+          button:hover { background: #505055; }
+          button.copied { background: #2e7d32; border-color: #4caf50; }
+          pre { margin: 0; padding: 14px; overflow-x: auto; font-family: 'Fira Code', Consolas, Monaco, monospace; font-size: 14px; line-height: 1.5; }
+        </style>
+        <div class="wrapper">
+          <div class="header">
+            <span>${lang}</span>
+            <button type="button">Kopieren</button>
+          </div>
+          <pre><code></code></pre>
+        </div>
+      `;
+
+      shadow.querySelector('code').textContent = codeText;
+      const btn = shadow.querySelector('button');
+
+      btn.addEventListener('click', () => {
+        navigator.clipboard.writeText(codeText).then(() => {
+          btn.textContent = 'Kopiert!';
+          btn.classList.add('copied');
+          setTimeout(() => {
+            btn.textContent = 'Kopieren';
+            btn.classList.remove('copied');
+          }, 2000);
+        });
+      });
+    }
+  }
+  customElements.define('code-box', CodeBox);
+</script>
+
+<!-- 2. ÜBERALL AUF DER SEITE VERWENDEN -->
+<code-box lang="JavaScript">
+const greeting = "Hallo Welt!";
+console.log(greeting);
+</code-box>
+
 </body>
 </body>
 </html>
