@@ -41,31 +41,17 @@ console.log(greeting);
           code.hljs { padding: 14px; font-family: 'Fira Code', Consolas, Monaco, monospace; font-size: 14px; line-height: 1.5; background: transparent; }
         </style>
 const greeting = "Hallo xWelt!";
-console.log(greeting);
+console.log(<greeting></greeting>);
 </code-box>
 
 
   
   <!-- 1. EINMALIG IN DIE SEITE EINFÜGEN (z. B. ans Ende von <body>) -->
 <script>
-  const loadHljs = () => {
-    if (window._hljsPromise) return window._hljsPromise;
-    window._hljsPromise = new Promise((resolve, reject) => {
-      if (window.hljs) return resolve(window.hljs);
-      const script = document.createElement('script');
-      // Vollständige URL zu Highlight.js (v11.9.0)
-      script.src = 'https://cloudflare.com';
-      script.onload = () => resolve(window.hljs);
-      script.onerror = reject;
-      document.head.appendChild(script);
-    });
-    return window._hljsPromise;
-  };
-
   class CodeBox extends HTMLElement {
-    async connectedCallback() {
+    connectedCallback() {
       const codeText = this.textContent.trim();
-      const lang = this.getAttribute('lang') || 'plaintext';
+      const lang = (this.getAttribute('lang') || 'Code').toLowerCase();
       const shadow = this.attachShadow({ mode: 'open' });
 
       shadow.innerHTML = `
@@ -78,30 +64,27 @@ console.log(greeting);
           button.copied { background: #2e7d32; border-color: #4caf50; }
           pre { margin: 0; overflow-x: auto; }
           code { display: block; padding: 14px; font-family: 'Fira Code', Consolas, Monaco, monospace; font-size: 14px; line-height: 1.5; }
-
-          /* Direkt integriertes Farbschema (Atom One Dark) */
-          .hljs-comment, .hljs-quote { color: #5c6370; font-style: italic; }
-          .hljs-doctag, .hljs-keyword, .hljs-formula { color: #c678dd; }
-          .hljs-section, .hljs-name, .hljs-selector-tag, .hljs-deletion, .hljs-subst { color: #e06c75; }
-          .hljs-literal { color: #56b6c2; }
-          .hljs-string, .hljs-regexp, .hljs-addition, .hljs-attribute, .hljs-meta .hljs-string { color: #98c379; }
-          .hljs-attr, .hljs-variable, .hljs-template-variable, .hljs-type, .hljs-selector-class, .hljs-selector-attr, .hljs-selector-pseudo, .hljs-number { color: #d19a66; }
-          .hljs-symbol, .hljs-bullet, .hljs-link, .hljs-meta, .hljs-selector-id, .hljs-title { color: #61aeee; }
-          .hljs-built_in, .hljs-title.class_, .hljs-class .hljs-title { color: #e6c07b; }
-          .hljs-emphasis { font-style: italic; }
-          .hljs-strong { font-weight: bold; }
+          
+          /* Atom One Dark Farben */
+          .c { color: #5c6370; font-style: italic; } /* Kommentare */
+          .s { color: #98c379; } /* Strings */
+          .k { color: #c678dd; } /* Keywords */
+          .n { color: #d19a66; } /* Zahlen & Booleans */
+          .t { color: #e06c75; } /* HTML-Tags */
+          .a { color: #d19a66; } /* HTML-Attribute */
+          .f { color: #61aeee; } /* Funktionen */
         </style>
         <div class="wrapper">
           <div class="header">
-            <span>${lang}</span>
+            <span>${this.getAttribute('lang') || 'Code'}</span>
             <button type="button">Kopieren</button>
           </div>
-          <pre><code class="language-${lang.toLowerCase()}"></code></pre>
+          <pre><code></code></pre>
         </div>
       `;
 
       const codeEl = shadow.querySelector('code');
-      codeEl.textContent = codeText;
+      codeEl.innerHTML = this.highlight(codeText, lang);
 
       const btn = shadow.querySelector('button');
       btn.addEventListener('click', () => {
@@ -114,13 +97,32 @@ console.log(greeting);
           }, 2000);
         });
       });
+    }
 
-      try {
-        const hljs = await loadHljs();
-        hljs.highlightElement(codeEl);
-      } catch (e) {
-        console.warn('Highlight.js konnte nicht geladen werden:', e);
+    highlight(code, lang) {
+      // HTML-Sonderzeichen sicher maskieren
+      let esc = code.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+      if (lang === 'html' || lang === 'xml') {
+        return esc
+          .replace(/(&lt;!--[\s\S]*?--&gt;)/g, '<span class="c">$1</span>')
+          .replace(/(&lt;\/?)([a-zA-Z0-9-]+)(.*?)(&gt;)/g, (_, open, tag, attrs, close) => {
+            const coloredAttrs = attrs.replace(/([a-zA-Z0-9-]+)=(".*?"|'.*?')/g, '<span class="a">$1</span>=<span class="s">$2</span>');
+            return `${open}<span class="t">${tag}</span>${coloredAttrs}${close}`;
+          });
       }
+
+      // Standard-Tokenizer für JS, TS, CSS, JSON, Python, Bash
+      const tokenRegex = /(\/\/.*$|\/\*[\s\S]*?\*\/|#.*$)|(["'`])(?:\\.|(?!\2)[^\\])*\2|\b(const|let|var|function|return|if|else|for|while|async|await|class|import|export|from|new|try|catch|def|print)\b|\b(true|false|null|undefined|\d+)\b|\b([a-zA-Z_]\w*)(?=\s*\()/gm;
+
+      return esc.replace(tokenRegex, (match, comment, quote, keyword, num, func) => {
+        if (comment) return `<span class="c">${match}</span>`;
+        if (quote) return `<span class="s">${match}</span>`;
+        if (keyword) return `<span class="k">${match}</span>`;
+        if (num) return `<span class="n">${match}</span>`;
+        if (func) return `<span class="f">${match}</span>`;
+        return match;
+      });
     }
   }
   customElements.define('code-box', CodeBox);
