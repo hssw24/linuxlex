@@ -6,7 +6,7 @@
   <title>Leere Seite</title>
   <style>
     body {
-      background-color: #808080; /* Standard-Grau */
+      background-color: lightyellow; /* Standard-Grau */
       margin: 0;
     }
   </style>
@@ -22,27 +22,183 @@
 </head>
 <body>
   <p>Testseite blank.html</p>
-  
+
+Schritt 0: Mini-Datenbank-Key festlegen & dbStats()-Helfer anlegen
 <code-box lang="JavaScript">
-const greeting = "Hallo xWelt!";
-console.log(greeting);
+window.DB_KEY = 'mini_db_books';
+
+window.dbStats = function () {
+  const raw = localStorage.getItem(window.DB_KEY);
+  const items = raw ? JSON.parse(raw) : [];
+  const rawLength = raw ? raw.length : 0;
+  const byteSize = new Blob([raw || '']).size;
+
+  const byGenre = items.reduce((acc, item) => {
+    acc[item.genre] = (acc[item.genre] || 0) + 1;
+    return acc;
+  }, {});
+
+  const avgRating = items.length
+    ? (items.reduce((sum, item) => sum + item.rating, 0) / items.length).toFixed(2)
+    : 0;
+
+  console.group('📊 LocalStorage Datenbank-Statistik');
+  console.log('Key:', window.DB_KEY);
+  console.log('Anzahl Datensätze:', items.length);
+  console.log('Speichergröße (Zeichen / Bytes):', `${rawLength} Zeichen / ${byteSize} Bytes`);
+  console.log('Gesamt-LocalStorage-Keys:', localStorage.length);
+  console.log('Durchschnittsbewertung:', avgRating);
+  console.log('Verteilung nach Genre:', byGenre);
+  console.log('Roh-String in localStorage:', raw);
+  console.table(items);
+  console.groupEnd();
+};
+
+window.dbStats();
 </code-box>
+
+Keys ansehen
 <code-box lang="JavaScript">
-        <style>
-          @import url('https://cloudflare.com');
-          
-          :host { display: block; margin: 1.2em 0; font-family: system-ui, -apple-system, sans-serif; }
-          .wrapper { background: #282c34; color: #abb2bf; border-radius: 8px; overflow: hidden; border: 1px solid #3e4451; }
-          .header { display: flex; justify-content: space-between; align-items: center; background: #21252b; padding: 6px 14px; font-size: 12px; color: #9da5b4; border-bottom: 1px solid #3e4451; text-transform: uppercase; letter-spacing: 0.5px; }
-          button { background: #3e4451; color: #fff; border: 1px solid #525866; border-radius: 4px; padding: 4px 10px; font-size: 12px; cursor: pointer; transition: 0.2s; text-transform: none; letter-spacing: normal; }
-          button:hover { background: #4b5263; }
-          button.copied { background: #2e7d32; border-color: #4caf50; }
-          pre { margin: 0; overflow-x: auto; }
-          code.hljs { padding: 14px; font-family: 'Fira Code', Consolas, Monaco, monospace; font-size: 14px; line-height: 1.5; background: transparent; }
-        </style>
-const greeting = "Hallo xWelt!";
-console.log(Greetsiel);
+Object.keys(localStorage);
 </code-box>
+
+<!--
+Table
+<code-box>
+  console.table(localStorage);
+</code-box>
+-->
+
+Schritt 1: Initiale Datensätze speichern (CREATE / Seed)
+<code-box>
+const initialBooks = [
+  { id: 1, title: 'Clean Code', author: 'Robert C. Martin', genre: 'Software', year: 2008, rating: 4.8 },
+  { id: 2, title: 'Der Schwarm', author: 'Frank Schätzing', genre: 'Thriller', year: 2004, rating: 4.3 },
+  { id: 3, title: 'Atomic Habits', author: 'James Clear', genre: 'Psychologie', year: 2018, rating: 4.9 },
+  { id: 4, title: 'Die Verwandlung', author: 'Franz Kafka', genre: 'Klassiker', year: 1915, rating: 4.1 },
+  { id: 5, title: 'Designing Data-Intensive Applications', author: 'Martin Kleppmann', genre: 'Software', year: 2017, rating: 4.9 }
+];
+
+localStorage.setItem(window.DB_KEY, JSON.stringify(initialBooks));
+window.dbStats();
+</code-box>
+
+Schritt 2: Daten lesen und gezielt suchen (READ & FILTER)
+<code-box>
+window.getBooks = function () {
+  const raw = localStorage.getItem(window.DB_KEY);
+  return raw ? JSON.parse(raw) : [];
+};
+
+window.searchBooks = function (query) {
+  const q = String(query).trim().toLowerCase();
+  return window.getBooks().filter(book =>
+    book.title.toLowerCase().includes(q) ||
+    book.author.toLowerCase().includes(q) ||
+    book.genre.toLowerCase().includes(q)
+  );
+};
+
+console.log('🔍 Suche nach "data":');
+console.table(window.searchBooks('data'));
+
+console.log('🔍 Suche nach Genre/Text "software":');
+console.table(window.searchBooks('software'));
+
+//window.dbStats();
+</code-box>
+
+Schritt 3: Sortieren nach verschiedenen Kriterien (SORT)
+<code-box>
+window.sortBooks = function (field = 'year', direction = 'asc') {
+  const factor = direction === 'desc' ? -1 : 1;
+
+  return [...window.getBooks()].sort((a, b) => {
+    const valA = a[field];
+    const valB = b[field];
+
+    if (typeof valA === 'string' && typeof valB === 'string') {
+      return valA.localeCompare(valB, 'de') * factor;
+    }
+    return (valA - valB) * factor;
+  });
+};
+
+console.log('↕️ Sortiert nach Bewertung (absteigend):');
+console.table(window.sortBooks('rating', 'desc'));
+
+console.log('↕️ Sortiert nach Autor (A-Z):');
+console.table(window.sortBooks('author', 'asc'));
+
+//window.dbStats();
+</code-box>
+
+Schritt 4: Neuen Datensatz hinzufügen (INSERT)
+<code-box>
+window.addBook = function (newBookData) {
+  const books = window.getBooks();
+  const nextId = books.length ? Math.max(...books.map(b => b.id)) + 1 : 1;
+  const record = { id: nextId, ...newBookData };
+
+  books.push(record);
+  localStorage.setItem(window.DB_KEY, JSON.stringify(books));
+  return record;
+};
+
+window.addBook({
+  title: 'Klara und die Sonne',
+  author: 'Kazuo Ishiguro',
+  genre: 'Klassiker',
+  year: 2021,
+  rating: 4.4
+});
+
+window.dbStats();
+</code-box>
+
+Schritt 5: Bestehenden Datensatz aktualisieren (UPDATE)
+<code-box>
+window.updateBook = function (id, patch) {
+  let updated = null;
+  const books = window.getBooks().map(book => {
+    if (book.id === id) {
+      updated = { ...book, ...patch };
+      return updated;
+    }
+    return book;
+  });
+
+  localStorage.setItem(window.DB_KEY, JSON.stringify(books));
+  return updated;
+};
+
+window.updateBook(2, { rating: 4.6, genre: 'Sci-Fi/Thriller' });
+
+window.dbStats();
+</code-box>
+
+Schritt 6: Datensatz löschen und Datenbank zurücksetzen (DELETE & RESET)
+<code-box>
+window.deleteBook = function (id) {
+  const books = window.getBooks().filter(book => book.id !== id);
+  localStorage.setItem(window.DB_KEY, JSON.stringify(books));
+};
+
+window.deleteBook(4);
+window.dbStats();
+
+// Optional – kompletten Datenbank-Key aus localStorage entfernen:
+// localStorage.removeItem(window.DB_KEY);
+// window.dbStats();
+</code-box>
+
+Wirklich Löschen 
+<code-box>
+// Optional – kompletten Datenbank-Key aus localStorage entfernen:
+ localStorage.removeItem(window.DB_KEY);
+ window.dbStats();
+</code-box>
+*** ENDE ***
 
 
   
