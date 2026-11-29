@@ -50,11 +50,13 @@ console.log(greeting);
 <script>
   const loadHljs = () => {
     if (window._hljsPromise) return window._hljsPromise;
-    window._hljsPromise = new Promise((resolve) => {
+    window._hljsPromise = new Promise((resolve, reject) => {
       if (window.hljs) return resolve(window.hljs);
       const script = document.createElement('script');
+      // Vollständige URL zu Highlight.js (v11.9.0)
       script.src = 'https://cloudflare.com';
       script.onload = () => resolve(window.hljs);
+      script.onerror = reject;
       document.head.appendChild(script);
     });
     return window._hljsPromise;
@@ -68,8 +70,6 @@ console.log(greeting);
 
       shadow.innerHTML = `
         <style>
-          @import url('https://cloudflare.com');
-          
           :host { display: block; margin: 1.2em 0; font-family: system-ui, -apple-system, sans-serif; }
           .wrapper { background: #282c34; color: #abb2bf; border-radius: 8px; overflow: hidden; border: 1px solid #3e4451; }
           .header { display: flex; justify-content: space-between; align-items: center; background: #21252b; padding: 6px 14px; font-size: 12px; color: #9da5b4; border-bottom: 1px solid #3e4451; text-transform: uppercase; letter-spacing: 0.5px; }
@@ -77,7 +77,19 @@ console.log(greeting);
           button:hover { background: #4b5263; }
           button.copied { background: #2e7d32; border-color: #4caf50; }
           pre { margin: 0; overflow-x: auto; }
-          code.hljs { padding: 14px; font-family: 'Fira Code', Consolas, Monaco, monospace; font-size: 14px; line-height: 1.5; background: transparent; }
+          code { display: block; padding: 14px; font-family: 'Fira Code', Consolas, Monaco, monospace; font-size: 14px; line-height: 1.5; }
+
+          /* Direkt integriertes Farbschema (Atom One Dark) */
+          .hljs-comment, .hljs-quote { color: #5c6370; font-style: italic; }
+          .hljs-doctag, .hljs-keyword, .hljs-formula { color: #c678dd; }
+          .hljs-section, .hljs-name, .hljs-selector-tag, .hljs-deletion, .hljs-subst { color: #e06c75; }
+          .hljs-literal { color: #56b6c2; }
+          .hljs-string, .hljs-regexp, .hljs-addition, .hljs-attribute, .hljs-meta .hljs-string { color: #98c379; }
+          .hljs-attr, .hljs-variable, .hljs-template-variable, .hljs-type, .hljs-selector-class, .hljs-selector-attr, .hljs-selector-pseudo, .hljs-number { color: #d19a66; }
+          .hljs-symbol, .hljs-bullet, .hljs-link, .hljs-meta, .hljs-selector-id, .hljs-title { color: #61aeee; }
+          .hljs-built_in, .hljs-title.class_, .hljs-class .hljs-title { color: #e6c07b; }
+          .hljs-emphasis { font-style: italic; }
+          .hljs-strong { font-weight: bold; }
         </style>
         <div class="wrapper">
           <div class="header">
@@ -103,12 +115,17 @@ console.log(greeting);
         });
       });
 
-      const hljs = await loadHljs();
-      hljs.highlightElement(codeEl);
+      try {
+        const hljs = await loadHljs();
+        hljs.highlightElement(codeEl);
+      } catch (e) {
+        console.warn('Highlight.js konnte nicht geladen werden:', e);
+      }
     }
   }
   customElements.define('code-box', CodeBox);
 </script>
+
 
 
 <!-- 2. ÜBERALL AUF DER SEITE VERWENDEN -->
