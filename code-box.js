@@ -9,7 +9,7 @@
         <style>
           :host { display: block; margin: 1.2em 0; font-family: system-ui, -apple-system, sans-serif; }
           .wrapper { background: #282c34; color: #abb2bf; border-radius: 8px; overflow: hidden; border: 1px solid #3e4451; }
-          .header { display: flex; justify-content: space-between; align-items: center; background: #21252b; padding: 6px 14px; font-size: 12px; color: #9da5b4; border-bottom: 1px solid #3e4451; text-transform: uppercase; letter-spacing: 0.5px; }
+          .header { display: flex; justify-content: space-between; align-items: center; background: #21252b; padding: 6px 14px; font-size: 12px; color: yellow; /*#9da5b4;*/ border-bottom: 1px solid #3e4451; text-transform: uppercase; letter-spacing: 0.5px; }
           button { background: #3e4451; color: #fff; border: 1px solid #525866; border-radius: 4px; padding: 4px 10px; font-size: 12px; cursor: pointer; transition: 0.2s; text-transform: none; letter-spacing: normal; }
           button:hover { background: #4b5263; }
           button.copied { background: #2e7d32; border-color: #4caf50; }

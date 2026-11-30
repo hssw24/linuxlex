@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Leere Seite</title>
+  <title>Eruda-Konsole Localstorage</title>
   <style>
     body {
       background-color: lightyellow; /* Standard-Grau */
@@ -71,7 +71,7 @@ Table
 -->
 
 <h4>Schritt 1:</h4> Initiale Datensätze speichern (CREATE / Seed)
-<code-box>
+<code-box lang="JavaScript">
 const initialBooks = [
   { id: 1, title: 'Clean Code', author: 'Robert C. Martin', genre: 'Software', year: 2008, rating: 4.8 },
   { id: 2, title: 'Der Schwarm', author: 'Frank Schätzing', genre: 'Thriller', year: 2004, rating: 4.3 },
@@ -84,8 +84,8 @@ localStorage.setItem(window.DB_KEY, JSON.stringify(initialBooks));
 window.dbStats();
 </code-box>
 
-Schritt 2: Daten lesen und gezielt suchen (READ & FILTER)
-<code-box>
+<h4>Schritt 2:</h4> Daten lesen und gezielt suchen (READ & FILTER)
+<code-box lang="JavaScript">
 window.getBooks = function () {
   const raw = localStorage.getItem(window.DB_KEY);
   return raw ? JSON.parse(raw) : [];
@@ -109,8 +109,8 @@ console.table(window.searchBooks('software'));
 //window.dbStats();
 </code-box>
 
-Schritt 3: Sortieren nach verschiedenen Kriterien (SORT)
-<code-box>
+<h4>Schritt 3:</h4> Sortieren nach verschiedenen Kriterien (SORT)
+<code-box lang="JavaScript">
 window.sortBooks = function (field = 'year', direction = 'asc') {
   const factor = direction === 'desc' ? -1 : 1;
 
@@ -134,8 +134,8 @@ console.table(window.sortBooks('author', 'asc'));
 //window.dbStats();
 </code-box>
 
-Schritt 4: Neuen Datensatz hinzufügen (INSERT)
-<code-box>
+<h4>Schritt 4:</h4> Neuen Datensatz hinzufügen (INSERT)
+<code-box lang="JavaScript">
 window.addBook = function (newBookData) {
   const books = window.getBooks();
   const nextId = books.length ? Math.max(...books.map(b => b.id)) + 1 : 1;
@@ -157,8 +157,8 @@ window.addBook({
 window.dbStats();
 </code-box>
 
-Schritt 5: Bestehenden Datensatz aktualisieren (UPDATE)
-<code-box>
+<h4>Schritt 5:</h4> Bestehenden Datensatz aktualisieren (UPDATE)
+<code-box lang="JavaScript">
 window.updateBook = function (id, patch) {
   let updated = null;
   const books = window.getBooks().map(book => {
@@ -178,8 +178,8 @@ window.updateBook(2, { rating: 4.6, genre: 'Sci-Fi/Thriller' });
 window.dbStats();
 </code-box>
 
-Schritt 6: Datensatz löschen und Datenbank zurücksetzen (DELETE & RESET)
-<code-box>
+<h4>Schritt 6:</h4> Datensatz löschen und Datenbank zurücksetzen (DELETE & RESET)
+<code-box lang="JavaScript">
 window.deleteBook = function (id) {
   const books = window.getBooks().filter(book => book.id !== id);
   localStorage.setItem(window.DB_KEY, JSON.stringify(books));
