@@ -11,18 +11,51 @@
     }
   </style>
   <script>
+  <script src="loadEruda.js" defer
+/*
 ;(function () {
     var src = '//cdn.jsdelivr.net/npm/eruda';
     if (!/eruda=true/.test(window.location) && localStorage.getItem('active-eruda') != 'true') return;
     document.write('<scr' + 'ipt src="' + src + '"></scr' + 'ipt>');
     document.write('<scr' + 'ipt>eruda.init();</scr' + 'ipt>');
-})();
+})();*/
 </script>
 <script src="code-box.js" defer></script>
 </head>
 <body>
-  <h3>Datenbank im LocalStorage: CRUD, Filter, Sortierung in Eruda-Konsole</h3>
+  <h3>Datenbank im LocalStorage: CRUD, Filter, Sortierung in Eruda-Konsole - EXPERIMENTLE 🤦</h3>
   <p>Eruda-Konsole ist installiert und wird bei Seitenanzeige aktiviert. Einschalten mit Zahnrad unten rechts.</p>
+
+Statistik: Keys ansehen
+<code-box lang="JavaScript">
+Object.keys(localStorage);
+</code-box>
+
+Table
+<code-box>
+  console.table(localStorage);
+</code-box>
+
+Datenbank-Key löschen 
+<code-box lang="JavaScript">
+// Optional – kompletten Datenbank-Key inkl. Datensätze aus localStorage entfernen:
+ localStorage.removeItem(window.DB_KEY);
+//window.dbStats();
+</code-box>
+
+Seite neu laden 
+<code-box lang="JavaScript">
+  location.reload();
+</code-box>
+
+DB_KEY anzeigen 
+<code-box lang="JavaScript">
+  console.log(DB_KEY);
+</code-box>
+
+
+
+
 
 <h4>Schritt 0:</h4> Mini-Datenbank-Key festlegen & dbStats()-Helfer anlegen
 <code-box lang="JavaScript">
@@ -57,18 +90,6 @@ window.dbStats = function () {
 
 window.dbStats();
 </code-box>
-
-Statistik: Keys ansehen
-<code-box lang="JavaScript">
-Object.keys(localStorage);
-</code-box>
-
-<!--
-Table
-<code-box>
-  console.table(localStorage);
-</code-box>
--->
 
 <h4>Schritt 1:</h4> Initiale Datensätze speichern (CREATE / Seed)
 <code-box lang="JavaScript">
@@ -193,22 +214,7 @@ window.dbStats();
 // window.dbStats();
 </code-box>
 
-Datenbank-Key löschen 
-<code-box lang="JavaScript">
-// Optional – kompletten Datenbank-Key inkl. Datensätze aus localStorage entfernen:
- localStorage.removeItem(window.DB_KEY);
- window.dbStats();
-</code-box>
 
-Seite neu laden 
-<code-box lang="JavaScript">
-  location.reload();
-</code-box>
-
-DB_KEY anzeigen 
-<code-box lang="JavaScript">
-  console.log(DB_KEY);
-</code-box>
 *** ENDE ***
 
 
