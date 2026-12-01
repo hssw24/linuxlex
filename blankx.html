@@ -44,8 +44,17 @@
 </code-box>
 
 <code-box lang="Javascript">
+// 1. Absichtlich kaputten JSON-Text in den Speicher legen:
+localStorage.setItem(window.DB_KEY, '{kaputter json-text');
 
+// 2. getBooks() aufrufen – statt Absturz kommt [] und eine Warnung:
+console.log('Ergebnis bei kaputtem JSON:', window.getBooks());
+
+// 3. Wichtig: Alten kaputten Key wieder entfernen oder neu befüllen:
+localStorage.removeItem(window.DB_KEY);
+console.log('Ergebnis bei fehlendem Key:', window.getBooks());
 </code-box>
+
 <code-box lang="Javascript">
 window.getBooks = function () {
   try {
@@ -61,6 +70,7 @@ window.getBooks = function () {
     return [];
   }
 };
+window.getBooks();
 </code-box>
 
 <code-box lang="Javascript">
