@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eruda-Konsole Localstorage</title>
+  <style>
+    body {
+      background-color: lightyellow; /* Standard-Grau */
+      margin: 0;padding: 12px;
+    }
+  </style>
+
+<script>
+    (function() {
+      var src = '//cdn.jsdelivr.net/npm/eruda';
+      if (!/eruda=true/.test(window.location) && localStorage.getItem('active-eruda') != 'true') return;
+      document.write('<scr' + 'ipt src="' + src + '"></scr' + 'ipt>');
+      document.write('<scr' + 'ipt>eruda.init();</scr' + 'ipt>');
+  })();
+</script>
+ 
+<script src="code-box.js" defer></script>
+
+</head>
+<body>
+  <h3>Datenbank IndexedDB 🤦</h3>
+  <p></p>
+
+<code-box lang="Javascript">
+
+</code-box>
+
+<code-box lang="Javascript">
+
+</code-box>
+
+<code-box lang="Javascript">
+
+</code-box>
+
+<code-box lang="Javascript">
+
+</code-box>
+
+<code-box lang="Javascript">
+
+</code-box>
+
+<code-box lang="Javascript">
+
+</code-box>
+
+
+<code-box lang="Javascript">
+window.openBookDB = function (onReady) {
+  const request = indexedDB.open('mini_db_books_idb', 1);
+
+  request.onupgradeneeded = function (event) {
+    const db = event.target.result;
+
+    if (!db.objectStoreNames.contains('books')) {
+      const store = db.createObjectStore('books', {
+        keyPath: 'id',
+        autoIncrement: true
+      });
+      store.createIndex('by_genre', 'genre', { unique: false });
+      store.createIndex('by_year', 'year', { unique: false });
+    }
+  };
+
+  request.onsuccess = function (event) {
+    const db = event.target.result;
+    console.log('✅ IndexedDB geöffnet:', db.name, '| Version:', db.version);
+    if (typeof onReady === 'function') {
+      onReady(db);
+    }
+  };
+
+  request.onerror = function (event) {
+    console.error('❌ Fehler beim Öffnen von IndexedDB:', event.target.error);
+  };
+};
+
+window.openBookDB();
+</code-box>
+
+<code-box lang="Javascript">
+
+</code-box>
+<code-box lang="Javascript">
+
+</code-box>
+
+<p>Drei große Unterschiede merkst du sofort:</p>
+<ol>
+  <li>Kein reines „Alles in einen großen JSON-String packen“: IndexedDB speichert strukturierte JavaScript-Objekte direkt und kann größere Datenmengen deutlich besser verwalten als die typischen ~5 MB des localStorage.</li>
+  <li>Indizes statt immer alles durchsuchen: Bei localStorage mussten wir für eine Suche oder Sortierung oft alle Bücher laden und durchgehen. IndexedDB kann gezielt über Indizes (z. B. nach genre oder year) suchen.</li>  
+  <li>Asynchron statt synchron (onsuccess / onerror / Events): localStorage.getItem(...) liefert sofort (synchron) ein Ergebnis. IndexedDB arbeitet asynchron über Anfragen (Requests) und Ereignisse (onsuccess, onerror, onupgradeneeded) – der Browser blockiert dabei nicht die ganze Seite, während er mit dem Speicher arbeitet.  </li>
+</ol>
+
+<code-box lang="Javascript">
+// 1. Absichtlich kaputten JSON-Text in den Speicher legen:
+localStorage.setItem(window.DB_KEY, '{kaputter json-text');
+
+// 2. getBooks() aufrufen – statt Absturz kommt [] und eine Warnung:
+console.log('Ergebnis bei kaputtem JSON:', window.getBooks());
+
+// 3. Wichtig: Alten kaputten Key wieder entfernen oder neu befüllen:
+localStorage.removeItem(window.DB_KEY);
+console.log('Ergebnis bei fehlendem Key:', window.getBooks());
+</code-box>
+
+<code-box lang="Javascript">
+window.getBooks = function () {
+  try {
+    const raw = localStorage.getItem(window.DB_KEY);
+    if (!raw) {
+      return [];
+    }
+
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (err) {
+    console.warn('⚠️ Konnte Bücher aus localStorage nicht lesen – gebe leere Liste zurück:', err);
+    return [];
+  }
+};
+window.getBooks();
+</code-box>
+
+<code-box lang="Javascript">
+console.log('Anzahl localStorage-Keys:', localStorage.length);
+console.log('Anzahl sessionStorage-Keys:', sessionStorage.length);
+
+</code-box>
+
+
+<code-box lang="Javascript">
+const beispielBuecher = [
+  { id: 1, titel: 'Clean Code', rating: 4.8 },
+  { id: 2, titel: 'Der Schwarm', rating: 4.3 }
+];
+
+console.group('📚 Meine Test-Gruppe');
+console.log('Anzahl:', beispielBuecher.length);
+console.table(beispielBuecher);
+console.groupEnd();
+
+console.log('Wieder außerhalb der Gruppe.');
+</code-box>
+<code-box lang="Javascript">
+const testBuecher = [
+  { rating: 4.0 },
+  { rating: 5.0 },
+  { rating: 4.5 },
+  { rating: 5.0 }
+];
+
+const summe = testBuecher.reduce(function (sum, buch) {
+  return sum + buch.rating;
+}, 0);
+
+const schnitt = (summe / testBuecher.length).toFixed(2);
+
+console.log('Summe:', summe, '| Schnitt:', schnitt, '| Typ:', typeof schnitt);
+</code-box>
+Reduce 2
+<code-box lang="Javascript">
+const initialBooks = [
+  { id: 1, title: 'Clean Code', author: 'Robert C. Martin', genre: 'Software', year: 2008, rating: 4.8 },
+  { id: 2, title: 'Der Schwarm', author: 'Frank Schätzing', genre: 'Thriller', year: 2004, rating: 4.3 },
+  { id: 3, title: 'Atomic Habits', author: 'James Clear', genre: 'Psychologie', year: 2018, rating: 4.9 },
+  { id: 4, title: 'Die Verwandlung', author: 'Franz Kafka', genre: 'Klassiker', year: 1915, rating: 4.1 },
+  { id: 5, title: 'Designing Data-Intensive Applications', author: 'Martin Kleppmann', genre: 'Software', year: 2017, rating: 4.9 }
+];
+const zaehler = initialBooks.reduce(function (acc, buch) {
+    acc[buch.genre] = (acc[buch.genre] || 0) + 1;
+    console.log(acc[buch.genre]);
+  return acc;
+}, {});
+
+console.log(zaehler);
+</code-box>
+Reduce 1
+<code-box lang="Javascript">
+const buecherTest = [
+  { titel: 'Buch A', genre: 'Software' },
+  { titel: 'Buch B', genre: 'Thriller' },
+  { titel: 'Buch C', genre: 'Software' }
+];
+
+const zaehler = buecherTest.reduce(function (acc, buch) {
+  acc[buch.genre] = (acc[buch.genre] || 0) + 1;
+  return acc;
+}, {});
+
+console.log(zaehler);
+</code-box>
+dbs2()
+<code-box lang="Javascript">
+window.dbs2 = function () {
+  const raw = localStorage.getItem(window.DB_KEY);
+  const items = raw ? JSON.parse(raw) : [];
+  const rawLength = raw ? raw.length : 0;
+  const byteSize = new Blob([raw || '']).size;
+
+  console.group('📊 LocalStorage Statistik (Teil 2)');
+  console.log('Key:', window.DB_KEY);
+  console.log('Anzahl Datensätze:', items.length);
+  console.log('Speichergröße 1 (Zeichen / Bytes): ' +  rawLength + ' Zeichen / ' + byteSize + ' Bytes');
+  console.log('Speichergröße 2 (Zeichen / Bytes):', `${rawLength} Zeichen / ${byteSize} Bytes`);
+  console.log('Speichergröße 3 (Zeichen / Bytes): ' + rawLength + '', `Zeichen / ${byteSize} Bytes`);
+  console.log('Teil 1', `Teil 2:`);
+
+  console.groupEnd();
+};
+</code-box>
+dbs1()
+<code-box lang="Javascript">
+window.dbs1 = function () {
+  const raw = localStorage.getItem(window.DB_KEY);
+  const items = raw ? JSON.parse(raw) : [];
+
+  console.group('📊 LocalStorage Statistik (Teil 1)');
+  console.log('Key:', window.DB_KEY);
+  console.log('Anzahl Datensätze:', items.length);
+  console.log('Roh-String in localStorage:', raw);
+  console.table(items);
+  console.groupEnd();
+};
+</code-box>
+
+<code-box lang="Javascript">
+  window.DB_KEY = 'mini_db_books';
+</code-box>
+
+Statistik: Keys ansehen
+<code-box lang="JavaScript">
+Object.keys(localStorage);
+</code-box>
+
+Table
+<code-box lang="Javascript">
+  console.table(localStorage);
+</code-box>
+
+Datenbank-Key löschen 
+<code-box lang="JavaScript">
+// Optional – kompletten Datenbank-Key inkl. Datensätze aus localStorage entfernen:
+ localStorage.removeItem(window.DB_KEY);
+//window.dbStats();
+</code-box>
+
+Seite neu laden 
+<code-box lang="JavaScript">
+  location.reload();
+</code-box>
+
+DB_KEY anzeigen 
+<code-box lang="JavaScript">
+  console.log(DB_KEY);
+</code-box>
+
+<code-box lang="Javascript">
+
+</code-box>
+<code-box lang="Javascript">
+
+</code-box>
+<code-box lang="Javascript">
+
+</code-box>
+
+
+
+
+<h4>Schritt 0:</h4> Mini-Datenbank-Key festlegen & dbStats()-Helfer anlegen
+<code-box lang="JavaScript">
+window.DB_KEY = 'mini_db_books';
+
+window.dbStats = function () {
+  const raw = localStorage.getItem(window.DB_KEY);
+  const items = raw ? JSON.parse(raw) : [];
+  const rawLength = raw ? raw.length : 0;
+  const byteSize = new Blob([raw || '']).size;
+
+  const byGenre = items.reduce((acc, item) => {
+    acc[item.genre] = (acc[item.genre] || 0) + 1;
+    return acc;
+  }, {});
+
+  const avgRating = items.length
+    ? (items.reduce((sum, item) => sum + item.rating, 0) / items.length).toFixed(2)
+    : 0;
+
+  console.group('📊 LocalStorage Datenbank-Statistik');
+  console.log('Key:', window.DB_KEY);
+  console.log('Anzahl Datensätze:', items.length);
+  console.log('Speichergröße (Zeichen / Bytes):', `${rawLength} Zeichen / ${byteSize} Bytes`);
+  console.log('Gesamt-LocalStorage-Keys:', localStorage.length);
+  console.log('Durchschnittsbewertung:', avgRating);
+  console.log('Verteilung nach Genre:', byGenre);
+  console.log('Roh-String in localStorage:', raw);
+  console.table(items);
+  console.groupEnd();
+};
+
+window.dbStats();
+</code-box>
+
+<h4>Schritt 1:</h4> Initiale Datensätze speichern (CREATE / Seed)
+<code-box lang="JavaScript">
+const initialBooks = [
+  { id: 1, title: 'Clean Code', author: 'Robert C. Martin', genre: 'Software', year: 2008, rating: 4.8 },
+  { id: 2, title: 'Der Schwarm', author: 'Frank Schätzing', genre: 'Thriller', year: 2004, rating: 4.3 },
+  { id: 3, title: 'Atomic Habits', author: 'James Clear', genre: 'Psychologie', year: 2018, rating: 4.9 },
+  { id: 4, title: 'Die Verwandlung', author: 'Franz Kafka', genre: 'Klassiker', year: 1915, rating: 4.1 },
+  { id: 5, title: 'Designing Data-Intensive Applications', author: 'Martin Kleppmann', genre: 'Software', year: 2017, rating: 4.9 }
+];
+
+localStorage.setItem(window.DB_KEY, JSON.stringify(initialBooks));
+window.dbStats();
+</code-box>
+
+<h4>Schritt 2:</h4> Daten lesen und gezielt suchen (READ & FILTER)
+<code-box lang="JavaScript">
+window.getBooks = function () {
+  const raw = localStorage.getItem(window.DB_KEY);
+  return raw ? JSON.parse(raw) : [];
+};
+
+window.searchBooks = function (query) {
+  const q = String(query).trim().toLowerCase();
+  return window.getBooks().filter(book =>
+    book.title.toLowerCase().includes(q) ||
+    book.author.toLowerCase().includes(q) ||
+    book.genre.toLowerCase().includes(q)
+  );
+};
+
+console.log('🔍 Suche nach "data":');
+console.table(window.searchBooks('data'));
+
+console.log('🔍 Suche nach Genre/Text "software":');
+console.table(window.searchBooks('software'));
+
+//window.dbStats();
+</code-box>
+
+<h4>Schritt 3:</h4> Sortieren nach verschiedenen Kriterien (SORT)
+<code-box lang="JavaScript">
+window.sortBooks = function (field = 'year', direction = 'asc') {
+  const factor = direction === 'desc' ? -1 : 1;
+
+  return [...window.getBooks()].sort((a, b) => {
+    const valA = a[field];
+    const valB = b[field];
+
+    if (typeof valA === 'string' && typeof valB === 'string') {
+      return valA.localeCompare(valB, 'de') * factor;
+    }
+    return (valA - valB) * factor;
+  });
+};
+
+console.log('↕️ Sortiert nach Bewertung (absteigend):');
+console.table(window.sortBooks('rating', 'desc'));
+
+console.log('↕️ Sortiert nach Autor (A-Z):');
+console.table(window.sortBooks('author', 'asc'));
+
+//window.dbStats();
+</code-box>
+
+<h4>Schritt 4:</h4> Neuen Datensatz hinzufügen (INSERT)
+<code-box lang="JavaScript">
+window.addBook = function (newBookData) {
+  const books = window.getBooks();
+  const nextId = books.length ? Math.max(...books.map(b => b.id)) + 1 : 1;
+  const record = { id: nextId, ...newBookData };
+
+  books.push(record);
+  localStorage.setItem(window.DB_KEY, JSON.stringify(books));
+  return record;
+};
+
+window.addBook({
+  title: 'Laura, Anabel, Pierro und die Käsepizza in der Sonne',
+  author: 'Frauchen Gabi',
+  genre: 'Klassiker',
+  year: 2026,
+  rating: 5.0
+});
+
+window.dbStats();
+</code-box>
+
+<h4>Schritt 5:</h4> Bestehenden Datensatz aktualisieren (UPDATE)
+<code-box lang="JavaScript">
+window.updateBook = function (id, patch) {
+  let updated = null;
+  const books = window.getBooks().map(book => {
+    if (book.id === id) {
+      updated = { ...book, ...patch };
+      return updated;
+    }
+    return book;
+  });
+
+  localStorage.setItem(window.DB_KEY, JSON.stringify(books));
+  return updated;
+};
+
+window.updateBook(2, { rating: 4.6, genre: 'Sci-Fi/Thriller' });
+
+window.dbStats();
+</code-box>
+
+<h4>Schritt 6:</h4> Datensatz löschen und Datenbank zurücksetzen (DELETE & RESET)
+<code-box lang="JavaScript">
+window.deleteBook = function (id) {
+  const books = window.getBooks().filter(book => book.id !== id);
+  localStorage.setItem(window.DB_KEY, JSON.stringify(books));
+};
+
+window.deleteBook(4);
+window.dbStats();
+
+// Optional – kompletten Datenbank-Key aus localStorage entfernen:
+// localStorage.removeItem(window.DB_KEY);
+// window.dbStats();
+</code-box>
+
+
+*** ENDE ***
+
+
+  
+  <!-- 1. EINMALIG IN DIE SEITE EINFÜGEN (z. B. ans Ende von <body>) -->
+
+
+
+<!-- 2. ÜBERALL AUF DER SEITE VERWENDEN -->
+<!--
+<code-box lang="JavaScript">
+const greeting = "Hallo Welt!";
+console.log(greeting);
+</code-box>
+-->
+</body>
+</body>
+</html>
