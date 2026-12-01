@@ -45,9 +45,24 @@
 <code-box lang="Javascript">
 
 </code-box>
+dbStats2()
 <code-box lang="Javascript">
+window.dbStat2 = function () {
+  const raw = localStorage.getItem(window.DB_KEY);
+  const items = raw ? JSON.parse(raw) : [];
+  const rawLength = raw ? raw.length : 0;
+  const byteSize = new Blob([raw || '']).size;
 
+  console.group('📊 LocalStorage Statistik (Teil 2)');
+  console.log('Key:', window.DB_KEY);
+  console.log('Anzahl Datensätze:', items.length);
+  console.log('Speichergröße (Zeichen / Bytes):', `${rawLength} Zeichen / ${byteSize} Bytes`);
+  console.groupEnd();
+};
+
+window.dbStats();
 </code-box>
+dbStats1()
 <code-box lang="Javascript">
 window.dbStats1 = function () {
   const raw = localStorage.getItem(window.DB_KEY);
