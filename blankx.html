@@ -37,7 +37,20 @@
 
 </code-box>
 <code-box lang="Javascript">
+const testBuecher = [
+  { rating: 4.0 },
+  { rating: 5.0 },
+  { rating: 4.5 },
+  { rating: 5.0 }
+];
 
+const summe = testBuecher.reduce(function (sum, buch) {
+  return sum + buch.rating;
+}, 0);
+
+const schnitt = (summe / testBuecher.length).toFixed(2);
+
+console.log('Summe:', summe, '| Schnitt:', schnitt, '| Typ:', typeof schnitt);
 </code-box>
 Reduce 2
 <code-box lang="Javascript">
@@ -49,7 +62,7 @@ const initialBooks = [
   { id: 5, title: 'Designing Data-Intensive Applications', author: 'Martin Kleppmann', genre: 'Software', year: 2017, rating: 4.9 }
 ];
 const zaehler = initialBooks.reduce(function (acc, buch) {
-  acc[buch.genre] = (acc[buch.genre] || 0) + 1;
+    acc[buch.genre] = (acc[buch.genre] || 0) + 1;
     console.log(acc[buch.genre]);
   return acc;
 }, {});
