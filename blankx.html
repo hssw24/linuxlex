@@ -30,8 +30,41 @@
 
 </head>
 <body>
-  <h3>Datenbank im LocalStorage: CRUD, Filter, Sortierung in Eruda-Konsole - EXPERIMENTLE 🤦</h3>
-  <p>Eruda-Konsole ist installiert und wird bei Seitenanzeige aktiviert. Einschalten mit Zahnrad unten rechts.</p>
+  <h3>Datenbank EXPERIMENTE 🤦</h3>
+  <p></p>
+
+<code-box lang="Javascript">
+
+</code-box>
+<code-box lang="Javascript">
+
+</code-box>
+<code-box lang="Javascript">
+
+</code-box>
+<code-box lang="Javascript">
+
+</code-box>
+<code-box lang="Javascript">
+
+</code-box>
+<code-box lang="Javascript">
+window.dbStats1 = function () {
+  const raw = localStorage.getItem(window.DB_KEY);
+  const items = raw ? JSON.parse(raw) : [];
+
+  console.group('📊 LocalStorage Statistik (Teil 1)');
+  console.log('Key:', window.DB_KEY);
+  console.log('Anzahl Datensätze:', items.length);
+  console.log('Roh-String in localStorage:', raw);
+  console.table(items);
+  console.groupEnd();
+};
+</code-box>
+
+<code-box lang="Javascript">
+  window.DB_KEY = 'mini_db_books';
+</code-box>
 
 Statistik: Keys ansehen
 <code-box lang="JavaScript">
@@ -39,7 +72,7 @@ Object.keys(localStorage);
 </code-box>
 
 Table
-<code-box>
+<code-box lang="Javascript">
   console.table(localStorage);
 </code-box>
 
@@ -60,6 +93,15 @@ DB_KEY anzeigen
   console.log(DB_KEY);
 </code-box>
 
+<code-box lang="Javascript">
+
+</code-box>
+<code-box lang="Javascript">
+
+</code-box>
+<code-box lang="Javascript">
+
+</code-box>
 
 
 
