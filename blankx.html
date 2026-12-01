@@ -47,7 +47,20 @@
 
 </code-box>
 <code-box lang="Javascript">
+window.getBooks = function () {
+  try {
+    const raw = localStorage.getItem(window.DB_KEY);
+    if (!raw) {
+      return [];
+    }
 
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (err) {
+    console.warn('⚠️ Konnte Bücher aus localStorage nicht lesen – gebe leere Liste zurück:', err);
+    return [];
+  }
+};
 </code-box>
 
 <code-box lang="Javascript">
