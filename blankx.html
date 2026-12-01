@@ -39,11 +39,24 @@
 <code-box lang="Javascript">
 
 </code-box>
+Reduce 2
 <code-box lang="Javascript">
 
 </code-box>
+Reduce 1
 <code-box lang="Javascript">
+const buecherTest = [
+  { titel: 'Buch A', genre: 'Software' },
+  { titel: 'Buch B', genre: 'Thriller' },
+  { titel: 'Buch C', genre: 'Software' }
+];
 
+const zaehler = buecherTest.reduce(function (acc, buch) {
+  acc[buch.genre] = (acc[buch.genre] || 0) + 1;
+  return acc;
+}, {});
+
+console.log(zaehler);
 </code-box>
 dbs2()
 <code-box lang="Javascript">
