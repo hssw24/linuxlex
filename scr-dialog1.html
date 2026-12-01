@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JavaScript Dialoge & Pop-ups im Vergleich</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      line-height: 1.6;
+      max-width: 800px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      color: #222;
+      background-color: #f9f9fb;
+    }
+    h1 {
+      border-bottom: 2px solid #0066cc;
+      padding-bottom: 0.5rem;
+    }
+    .karte {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    button {
+      background-color: #0066cc;
+      color: white;
+      border: none;
+      padding: 0.6rem 1.2rem;
+      font-size: 1rem;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #004c99;
+    }
+    .ausgabe {
+      margin-top: 1rem;
+      padding: 0.75rem;
+      background-color: #eef4fa;
+      border-left: 4px solid #0066cc;
+      font-family: monospace;
+    }
+    /* Styling für das moderne HTML <dialog>-Element */
+    dialog {
+      border: none;
+      border-radius: 8px;
+      padding: 1.5rem;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+      max-width: 400px;
+    }
+    dialog::backdrop {
+      background: rgba(0, 0, 0, 0.5);
+    }
+    .dialog-buttons {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: flex-end;
+      margin-top: 1rem;
+    }
+    .btn-sekundaer {
+      background-color: #666;
+    }
+    .btn-sekundaer:hover {
+      background-color: #444;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>JavaScript Dialog-Varianten</h1>
+  <p>Klicke auf die Buttons, um die verschiedenen nativen Browser-Dialoge und die moderne Alternative zu testen.</p>
+
+  <!-- 1. alert() -->
+  <section class="karte">
+    <h2>1. <code>alert()</code> – Einfacher Hinweis</h2>
+    <p>
+      <strong>Funktion:</strong> Zeigt eine reine Textnachricht mit einem „OK“-Button an. Der gesamte JavaScript-Code pausiert, bis der Nutzer das Fenster schließt.<br>
+      <strong>Rückgabewert:</strong> Immer <code>undefined</code>.
+    </p>
+    <button onclick="zeigeAlert()">alert() ausführen</button>
+    <div id="ausgabe-alert" class="ausgabe">Status: Noch nicht geklickt.</div>
+  </section>
+
+  <!-- 2. confirm() -->
+  <section class="karte">
+    <h2>2. <code>confirm()</code> – Ja/Nein-Abfrage</h2>
+    <p>
+      <strong>Funktion:</strong> Fragt den Nutzer nach einer Bestätigung („OK“ oder „Abbrechen“). Ideal für kritische Aktionen wie das Löschen von Daten.<br>
+      <strong>Rückgabewert:</strong> <code>true</code> (bei OK) oder <code>false</code> (bei Abbrechen/ESC).
+    </p>
+    <button onclick="zeigeConfirm()">confirm() ausführen</button>
+    <div id="ausgabe-confirm" class="ausgabe">Status: Noch nicht geklickt.</div>
+  </section>
+
+  <!-- 3. prompt() -->
+  <section class="karte">
+    <h2>3. <code>prompt()</code> – Texteingabe</h2>
+    <p>
+      <strong>Funktion:</strong> Öffnet ein Dialogfeld mit einer einzeiligen Texteingabe und einem optionalen Standardwert.<br>
+      <strong>Rückgabewert:</strong> Der eingegebene Text als <code>String</code> (auch wenn nichts eingegeben wurde) oder <code>null</code> bei Abbruch.
+    </p>
+    <button onclick="zeigePrompt()">prompt() ausführen</button>
+    <div id="ausgabe-prompt" class="ausgabe">Status: Noch nicht geklickt.</div>
+  </section>
+
+  <!-- 4. <dialog> (Moderne Alternative) -->
+  <section class="karte">
+    <h2>4. <code>&lt;dialog&gt;</code> – Moderne HTML-Alternative</h2>
+    <p>
+      <strong>Funktion:</strong> Das native HTML5-Dialogelement. Im Gegensatz zu <code>alert()</code> lässt es sich komplett per CSS gestalten, kann beliebige HTML-Elemente (Formulare, Bilder) enthalten und blockiert nicht den Hintergrund-Thread.<br>
+      <strong>Steuerung:</strong> Öffnen per <code>.showModal()</code>, schließen per <code>.close()</code>.
+    </p>
+    <button onclick="oeffneHtmlDialog()">HTML &lt;dialog&gt; öffnen</button>
+    <div id="ausgabe-dialog" class="ausgabe">Status: Noch nicht geöffnet.</div>
+  </section>
+
+  <!-- Das eigentliche HTML-Dialog-Element (standardmäßig unsichtbar) -->
+  <dialog id="meinDialog">
+    <h3>Individueller Dialog</h3>
+    <p>Dieses Fenster lässt sich frei per CSS gestalten und blockiert den Browser nicht technisch.</p>
+    <div class="dialog-buttons">
+      <button class="btn-sekundaer" onclick="schliesseHtmlDialog('Abgebrochen')">Abbrechen</button>
+      <button onclick="schliesseHtmlDialog('Bestätigt')">Verstanden</button>
+    </div>
+  </dialog>
+
+  <script>
+    // 1. alert()
+    function zeigeAlert() {
+      // Zeilenumbrüche sind mit \n möglich
+      alert("Hallo!\nDies ist ein klassischer alert().");
+      document.getElementById("ausgabe-alert").textContent = 
+        "Status: alert() wurde mit 'OK' geschlossen (Rückgabewert: undefined).";
+    }
+
+    // 2. confirm()
+    function zeigeConfirm() {
+      const bestaetigt = confirm("Möchtest du diesen Vorgang wirklich fortsetzen?");
+      const ausgabe = document.getElementById("ausgabe-confirm");
+      
+      if (bestaetigt) {
+        ausgabe.textContent = "Ergebnis: true (Nutzer hat auf 'OK' geklickt).";
+      } else {
+        ausgabe.textContent = "Ergebnis: false (Nutzer hat auf 'Abbrechen' geklickt).";
+      }
+    }
+
+    // 3. prompt()
+    function zeigePrompt() {
+      // Zweiter Parameter ist der optionale Standardwert im Eingabefeld
+      const name = prompt("Wie lautet dein Name?", "Max Mustermann");
+      const ausgabe = document.getElementById("ausgabe-prompt");
+
+      if (name === null) {
+        ausgabe.textContent = "Ergebnis: null (Eingabe wurde abgebrochen).";
+      } else if (name.trim() === "") {
+        ausgabe.textContent = "Ergebnis: Leerer String (OK ohne Eingabe geklickt).";
+      } else {
+        ausgabe.textContent = `Ergebnis: "${name}" (Datentyp: ${typeof name})`;
+      }
+    }
+
+    // 4. HTML <dialog>
+    const dialogElement = document.getElementById("meinDialog");
+
+    function oeffneHtmlDialog() {
+      dialogElement.showModal();
+    }
+
+    function schliesseHtmlDialog(aktion) {
+      dialogElement.close();
+      document.getElementById("ausgabe-dialog").textContent = 
+        `Status: Dialog geschlossen mit Aktion -> ${aktion}`;
+    }
+  </script>
+
+</body>
+</html>
