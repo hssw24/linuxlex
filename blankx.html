@@ -41,7 +41,19 @@
 </code-box>
 Reduce 2
 <code-box lang="Javascript">
+const initialBooks = [
+  { id: 1, title: 'Clean Code', author: 'Robert C. Martin', genre: 'Software', year: 2008, rating: 4.8 },
+  { id: 2, title: 'Der Schwarm', author: 'Frank Schätzing', genre: 'Thriller', year: 2004, rating: 4.3 },
+  { id: 3, title: 'Atomic Habits', author: 'James Clear', genre: 'Psychologie', year: 2018, rating: 4.9 },
+  { id: 4, title: 'Die Verwandlung', author: 'Franz Kafka', genre: 'Klassiker', year: 1915, rating: 4.1 },
+  { id: 5, title: 'Designing Data-Intensive Applications', author: 'Martin Kleppmann', genre: 'Software', year: 2017, rating: 4.9 }
+];
+const zaehler = initialBooks.reduce(function (acc, buch) {
+  acc[buch.genre] = (acc[buch.genre] || 0) + 1;
+  return acc;
+}, {});
 
+console.log(zaehler);
 </code-box>
 Reduce 1
 <code-box lang="Javascript">
