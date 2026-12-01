@@ -51,6 +51,7 @@ const initialBooks = [
 const zaehler = initialBooks.reduce(function (acc, buch) {
   acc[buch.genre] = (acc[buch.genre] || 0) + 1;
   return acc;
+  console.log(acc[buch.genre]);
 }, {});
 
 console.log(zaehler);
